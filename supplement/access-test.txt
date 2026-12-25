@@ -1,0 +1,4 @@
+n=5..319 pairs 24781 edges 15950511 {'word': 715, 'exception': 4, 'circle': 21618, 'blocks': 2444}
+n=320..360 pairs 6873 edges 7019049 {'blocks': 358, 'circle': 6515}
+larger pairs 130 edges 3892107 {'circle': 119, 'blocks': 11}
+PASS

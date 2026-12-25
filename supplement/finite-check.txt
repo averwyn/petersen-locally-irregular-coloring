@@ -1,0 +1,8 @@
+Direction templates: 23   tests at (h,z): 3004
+Block families: 11   starting blocks: 46
+Small pairs: 24781 {'direct': 715, 'exceptions': 4, 'projection': 21618, 'blocks': 2444}
+(5, 2) spoke orbits 4 rim pairs over representatives 20 labelled two-colourings 40
+(7, 2) spoke orbits 10 rim pairs over representatives 180 labelled two-colourings 0
+(11, 2) spoke orbits 94 rim pairs over representatives 11320 labelled two-colourings 0
+(11, 3) spoke orbits 94 rim pairs over representatives 9736 labelled two-colourings 748
+PASS: all finite checks

@@ -1,0 +1,940 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[width=158mm,height=235mm,headheight=14pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{booktabs,microtype,xcolor}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{23,67,103}
+\hypersetup{colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,
+  pdftitle={The locally irregular chromatic index of generalized Petersen graphs of girth at least five},
+  pdfauthor={},pdfsubject={Graph theory and combinatorics}}
+\urlstyle{same}
+\setlength{\parindent}{1.35em}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 3pt}
+\setlength{\intextsep}{14pt plus 2pt minus 3pt}
+\renewcommand{\topfraction}{.92}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.68}
+\widowpenalty=9000
+\clubpenalty=9000
+\displaywidowpenalty=9000
+\raggedbottom
+\makeatletter
+\def\ps@shorttitle{%
+ \def\@oddhead{\small\itshape Locally irregular colorings of generalized Petersen graphs\hfil\upshape\thepage}%
+ \let\@evenhead\@oddhead\let\@evenfoot\@empty\let\@oddfoot\@empty}
+\makeatother
+\pagestyle{shorttitle}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\GP}{\mathrm{GP}}
+\newcommand{\irr}{\chi'_{\mathrm{irr}}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eqmod}[1]{\pmod{#1}}
+\newcommand{\Paint}{\mathcal P}
+\newcommand{\test}{\mathcal L}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Ex}{\mathcal E}
+\newcommand{\br}[1]{\left[#1\right]}
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries The locally irregular chromatic index of\\[3pt]
+generalized Petersen graphs of girth at least five\par}
+% Anonymous review version. Add verified author and affiliation information only as appropriate.
+\end{center}
+\vspace{.25em}
+\begin{abstract}
+A locally irregular edge-coloring requires the endpoints of each edge to have
+different degrees in the color of that edge. We prove that every generalized
+Petersen graph of girth at least five admits such a coloring with two colors,
+with exactly two exceptions up to isomorphism, $\GP(7,2)$ and $\GP(11,2)$.
+Both exceptions require three colors. This proves Conjecture~5.3 of
+Lu\v zar, Macekov\'a, Rindo\v sov\'a, Sot\'ak, Srokov\'a and \v Storgel.
+For $n\ge320$, a rational approximation to $k/n$ either sends both steps
+of $\GP(n,k)$ close to a half-turn on a common circle or gives a short
+integer relation of odd length. We treat the first case by a finite family
+of step functions and the second by inserting periodic blocks into shorter
+colorings. The construction gives constant-time access to the color of a specified
+edge on a word RAM. A Lean~4 formalization verifies the classification, including the finite cases.
+\end{abstract}
+\noindent{\small\textbf{Keywords.} Generalized Petersen graph, locally irregular edge-coloring,
+cubic graph, neighbor-sum-distinguishing weighting, computer-assisted proof.}
+
+\section{Introduction}\label{sec:intro}
+An edge-coloring of a graph is \emph{locally irregular} if each color class
+induces a subgraph in which adjacent vertices have different degrees.
+We write $\irr(G)$ for the smallest size of a palette admitting such a
+coloring of $G$, when one exists. Baudon, Bensmail, Przyby\l o and
+Wo\'zniak~\cite{BBPW} initiated the study of these decompositions for
+regular graphs. In a cubic graph with two edge colors, the degrees in the
+two colors add to three at every vertex. Thus one color class must
+distinguish the endpoints of \emph{every} edge by degree, including edges of
+the other color. Assign weights 1 and 2 to the two colors. The incident
+sum is three plus the degree in the second color, so adjacent vertices
+must have different sums. This is the two-weight
+case of the edge-weighting problem of Karo\'nski, \L uczak and
+Thomason~\cite{KLT} on this class of graphs.
+
+For integers $1\le k<n/2$, the generalized Petersen graph $\GP(n,k)$ has
+vertices $u_i,v_i$ indexed by $i\in\Z/n\Z$ and edges
+\[
+       u_i u_{i+1},\qquad v_i v_{i+k},\qquad u_i v_i.
+\]
+We call these the outer edges, inner edges and spokes, respectively.
+The inner edges form $\gcd(n,k)$ cycles. Lu\v zar et al.~\cite{Luzar}
+proved a three-color upper bound for the larger class of ring permutation
+graphs. They identified $\GP(7,2)$ and $\GP(11,2)$ as the only graphs requiring
+three colors among generalized Petersen graphs of girth at least
+five on at most 46 vertices, and conjectured that the same holds without
+the order bound. We prove this conjecture.
+
+\begin{theorem}\label{thm:main}
+Suppose that $1\le k<n/2$ and $\GP(n,k)$ has girth at least five. Put
+\[
+ \Ex=\{(7,2),(7,3),(11,2),(11,5)\}.
+\]
+Then
+\[
+ \irr(\GP(n,k)) =
+ \begin{cases}
+ 3 & \text{if } (n,k)\in\Ex,\\
+ 2 & \text{otherwise.}
+ \end{cases}
+\]
+The four pairs in $\Ex$ represent two isomorphism classes.
+\end{theorem}
+
+Sim, Tan, Wong and Ho~\cite[Theorems 2.5, 2.7 and 2.16]{Sim} established
+the two-color bound when $n/\gcd(n,k)$ is even, and when $n,k$ are odd and
+coprime with $k\ge3$ and $n\ge3k+2$. They also determined the index for
+$k=2$. Other two-color results for cubic graphs include those of Botler and
+Lomenha~\cite{BL} for several families of snarks. The difficulty here
+persists even for a fixed small step. For instance, when $n=8t-1$ and $k=4$,
+the inner cycle has odd length and the inner step is even. In
+Section~\ref{sec:blocks} we give a single repeating pattern for this family.
+
+\paragraph{Proof strategy.}
+We encode a coloring by a cyclic word with three bits per position.
+Besides the two steps $1$ and $k$, we allow arbitrary signed steps. This
+lets us pull a word back along multiplication of indices, even when the
+multiplier is not invertible. Section~\ref{sec:split} shows that for
+$n\ge320$ one of two constructions always applies. In the first, the
+two steps nearly interchange two semicircles. Only the order of a bounded
+number of linear forms matters for the local constraints, which leads to
+23 templates in Section~\ref{sec:circle}. In the second, an integer relation
+reduces the problem to six pairs of bounded steps and five families with
+short inner cycles. A single insertion lemma treats all eleven families.
+Section~\ref{sec:finite} completes the proof by finite checks. The appendices
+give the templates for the infinite families. The supplementary files include
+the remaining finite words, an elementary checker and the formal proof.
+
+\section{Local constraints and changes of step}\label{sec:local}
+The girth condition is equivalent, in the stated parameter range, to
+\begin{equation}\label{eq:admissible}
+ 2\le k,\qquad 2k<n,\qquad n\ne3k,\qquad n\ne4k .
+\end{equation}
+Indeed, a cycle of length at most four that meets both layers must use
+two spokes and one edge in each layer. This forces $k\equiv\pm1\pmod n$,
+which here means $k=1$. Conversely $k=1$ gives a four-cycle. For $k\ge2$,
+the outer cycle has length at least five. An inner cycle has length
+$n/\gcd(n,k)$. This length exceeds two, and in the range $0<k<n/2$
+it is three or four precisely when $n=3k$ or $n=4k$, respectively.
+Call a pair satisfying~\eqref{eq:admissible} \emph{admissible}.
+
+Let $A_i,B_i,C_i\in\bits$ be the colors of the outer edge, inner edge
+and spoke indexed by $i$. The degrees in color 1 at $u_i$ and $v_i$ are
+\[
+ X_i=A_{i-1}+A_i+C_i,\qquad Y_i=B_{i-k}+B_i+C_i.
+\]
+The necessary and sufficient conditions are $X_i\ne X_{i+1}$,
+$Y_i\ne Y_{i+k}$ and $X_i\ne Y_i$ for every $i$. Cancel the common
+edge from each comparison. Allowing steps $s,t$ in place of $1,k$ gives
+the three tests
+\begin{equation}\label{eq:local}
+ \begin{aligned}
+ A_{i-s}+C_i&\ne A_{i+s}+C_{i+s},\\
+ B_{i-t}+C_i&\ne B_{i+t}+C_{i+t},\\
+ A_{i-s}+A_i&\ne B_{i-t}+B_i .
+ \end{aligned}
+\end{equation}
+Write $\Paint(N,s,t)$ if there is an $N$-periodic word
+$F(i)=(A_i,B_i,C_i)$ on $\Z$ satisfying~\eqref{eq:local} at every
+position. Here $N>0$ and $s,t$ may be any integers. We use this
+algebraic definition even if the steps coincide or vanish. In particular,
+$\Paint(n,1,k)$ is equivalent to the required two-coloring for
+an admissible pair.
+
+For use on other index sets, let $\test(M,L,R,D,U)$ denote the same test
+on five triples. Its arguments are the entries at $i,i-s,i+s,i-t,i+t$,
+in that order. If a subscript selects a coordinate of a triple, the test is
+\begin{equation}\label{eq:L}
+ L_A+M_C\ne R_A+R_C,\quad D_B+M_C\ne U_B+U_C,\quad
+ L_A+M_A\ne D_B+M_B.
+\end{equation}
+
+\begin{lemma}[Changes of step]\label{lem:pull}
+The assertion $\Paint(N,s,t)$ is invariant under interchanging $s,t$ and
+under changing either sign. If $\Paint(N,s,t)$ holds and integers $m>0$,
+$j,a,b$ satisfy
+\[
+ mj\equiv0,\qquad aj\equiv s,\qquad bj\equiv t\pmod N,
+\]
+then $\Paint(m,a,b)$ holds.
+\end{lemma}
+\begin{proof}
+To interchange the steps, interchange the first two coordinates. To replace
+$s$ by $-s$, replace $A_i$ by $A_{i-s}$. The first comparison becomes
+the old comparison at $i-s$ in reverse order, the second is unchanged,
+and the two summands on the left of the third are interchanged.
+The other sign change follows by symmetry. Finally, $i\mapsto F(ij)$
+has period $m$ and reads the required five entries at every position by
+the three congruences.
+\end{proof}
+
+\section{A dichotomy for the two steps}\label{sec:split}
+We seek a multiplier $J$ for which $J$ and $kJ$ are both close to
+$n/2$ modulo $n$. A relation $bk\equiv a\pmod n$ can obstruct this.
+Indeed, if both multiples were exactly half-turns, multiplying the second
+by $b$ and the first by $a$ would force $a$ and $b$ to have the same
+parity. The next lemma limits the obstruction for approximate half-turns
+to relations with $|a|+b$ small and odd.
+
+\begin{lemma}\label{lem:split}
+Let $n\ge320$ and $0<k<n/2$. Exactly one of the following holds.
+\begin{enumerate}
+\item[\rm(i)] There are integers $J,Q$ such that
+\begin{equation}\label{eq:arc}
+ \frac{7n}{16}\le J\le\frac{9n}{16},\qquad
+ \frac{7n}{16}\le kJ-Qn\le\frac{9n}{16}.
+\end{equation}
+\item[\rm(ii)] There are integers $b,q,a$ such that
+\begin{equation}\label{eq:short}
+ b\ge1,\qquad \gcd(b,q)=1,\qquad bk=qn+a,\qquad
+ |a|+b\in\{1,3,5,7\}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+First, the two conditions are disjoint for every $n>0$. If both hold,
+put $\xi=2J-n$ and $\eta=2(kJ-Qn)-n$. Then
+\[
+ b\eta-a\xi = n(2qJ-2bQ+a-b).
+\]
+The factor in parentheses is odd, so the absolute value on the left
+is at least $n$. Yet~\eqref{eq:arc} bounds it by
+$(b+|a|)n/8\le7n/8$.
+
+For existence, choose a reduced fraction $q/b$ with
+\begin{equation}\label{eq:approx}
+ 1\le b\le8,\qquad a=bk-qn,\qquad 8|a|\le n .
+\end{equation}
+To see that this is possible, list the reduced fractions in $[0,1/2]$
+with denominator at most eight,
+\[
+ 0,\ \tfrac18,\ \tfrac17,\ \tfrac16,\ \tfrac15,\ \tfrac14,\
+ \tfrac27,\ \tfrac13,\ \tfrac38,\ \tfrac25,\ \tfrac37,\ \tfrac12.
+\]
+Consecutive fractions with denominators $b,b'$ differ by $1/(bb')$
+and satisfy $b+b'\ge9$. The closed intervals of radii $1/(8b)$ and
+$1/(8b')$ about them overlap. One such interval contains $k/n$.
+
+Suppose that this choice does not give~\eqref{eq:short}. Put $A=|a|$,
+let $\sigma=1$ if $a\ge0$ and $\sigma=-1$ otherwise, and choose
+$e\in\bits$ congruent to $b-a$ modulo two. If $e=1$ then $A+b\ge9$.
+The congruence
+\[
+ qj\equiv (b-a-e)/2\pmod b
+\]
+has a solution since $\gcd(b,q)=1$. Taking a representative nearest to
+$n/2$, we obtain integers $j,r$ with
+\[
+ |2j-n|\le b,\qquad 2qj+a-b=2br-e.
+\]
+For $d\ge0$ integral, set $J=j+\sigma bd$, $Q=r+\sigma qd$ and
+$z=\sigma(2J-n)$. The equation $2qJ+a-b=2bQ-e$ remains true. Using
+$bk=qn+a$ we obtain
+\begin{equation}\label{eq:key}
+ b\bigl(2(kJ-Qn)-n\bigr)=a(2J-n)-en=Az-en .
+\end{equation}
+Consequently~\eqref{eq:arc} is equivalent to
+\begin{equation}\label{eq:window}
+ |8z|\le n,\qquad (8e-b)n\le 8Az\le(8e+b)n .
+\end{equation}
+
+Initially $|z|\le b$, hence $|8z|\le n$ and $|8Az|\le bn$.
+This suffices if $e=0$. For $e=1$, take the largest $d\ge0$ with
+$8z\le n$ and $8Az\le(8+b)n$. Such a $d$ exists because $z$ increases
+by $2b$ at each step. We still have $8z\ge-n$. To prove the remaining
+lower bound, consider the next step. If $8A(z+2b)>(8+b)n$, then
+\[
+ 8Az>(8+b)n-16Ab\ge(8-b)n
+\]
+by~\eqref{eq:approx}. Otherwise $8(z+2b)>n$, so $8z>n-16b>0$ and
+\[
+ 8Az>(9-b)(n-16b)\ge(8-b)n .
+\]
+Here $A\ge9-b$, and the last inequality follows from
+$16b(9-b)\le320\le n$ for $1\le b\le8$. This proves~\eqref{eq:window}.
+\end{proof}
+
+\begin{example}\label{ex:321}
+For $(n,k)=(321,10)$ choose $q/b=0/1$. Then $a=10$ and $e=1$.
+Taking $j=161$ gives $r=5$. The largest allowed value of $z=1+2d$ is
+35, giving $J=178$ and $kJ-Qn=175$. We return to this example after
+constructing the circular words.
+\end{example}
+
+\section{Two steps close to a half-turn}\label{sec:circle}
+\begin{proposition}\label{prop:circle}
+For any $n>0$, condition~\eqref{eq:arc} implies $\Paint(n,1,k)$.
+\end{proposition}
+
+We work on a circle of $4n$ positions to keep every displacement integral.
+Put $u=4J-2n$ and $v=4(kJ-Qn)-2n$. Both have absolute value at most
+$n/4$. It suffices to establish
+\begin{equation}\label{eq:circle}
+ \Paint(4n,2n+x,2n+y) \qquad (0\le y\le x,\quad 4x\le n).
+\end{equation}
+Indeed, take $x=\max(|u|,|v|)$, $y=\min(|u|,|v|)$. By
+Lemma~\ref{lem:pull}, we may reorder the steps and use
+$-(2n+x)\equiv 2n-x\pmod{4n}$ to restore the signs.
+Multiplication by $4J$ then pulls the word back to $\Z/n\Z$ since
+$k(4J)\equiv2n+v\pmod{4n}$.
+
+\subsection{Cutting the circle into two intervals}
+Label a position by $(h,z)$, meaning $2nh+z\pmod{4n}$, where
+$h\in\bits$ and $-n\le z<n$. Away from the ends, a step $2n+x$ changes
+$h$ to $1-h$ and shifts $z$ by $x$. The reverse step shifts $z$ by $-x$.
+We extend both intervals to copies of $\Z$ so that we can use this rule
+at every position.
+
+There is a simple coloring away from the cuts. Take $A=1$ and $B=0$
+everywhere and set $C=h$ on half $h$. This works wherever both steps change halves. At a cut the
+two spoke values disagree. We will interpolate between this coloring
+and the one with the spoke values exchanged.
+
+\begin{lemma}\label{lem:seam}
+Suppose $0\le y\le x$ and $4x\le n$. Let $F_0,F_1$ be maps from $\Z$
+to $\bits^3$. Write $\bar h=1-h$. Assume that for both $h$ and all $z$,
+\begin{equation}\label{eq:panel}
+ \test\bigl(F_h(z),F_{\bar h}(z-x),F_{\bar h}(z+x),
+                  F_{\bar h}(z-y),F_{\bar h}(z+y)\bigr)
+\end{equation}
+holds, and that
+\begin{equation}\label{eq:tails}
+ F_h(z)=(1,0,h)\ \text{for }z<-3x,\qquad
+ F_h(z)=(1,0,\bar h)\ \text{for }z\ge3x .
+\end{equation}
+Then~\eqref{eq:circle} holds.
+\end{lemma}
+\begin{proof}
+Use the value $F_h(z)$ at $2nh+z$ for $-n\le z<n$. Each of the four
+neighbors queried in~\eqref{eq:panel} has second coordinate $w$ in
+$[-n-x,n+x)$. For $n\le w<n+x$, the same position has the other
+label with second coordinate $w-2n$. We have $w\ge3x$ and
+$w-2n<-n+x\le-3x$. The two prescribed values agree
+by~\eqref{eq:tails}. If $-n-x\le w<-n$ then $w<-3x$ and
+$w+2n\ge n-x\ge3x$, so the same agreement holds at the left end.
+These half-open ranges also cover $4x=n$. Thus the circular word
+satisfies~\eqref{eq:local}.
+\end{proof}
+
+\subsection{A finite set of directions}
+It remains to construct the two functions in Lemma~\ref{lem:seam}.
+When $x=0$, also $y=0$. Taking $F_h(z)=(1,0,h)$ for $z<0$ and
+$(1,0,\bar h)$ for $z\ge0$ satisfies both requirements. Suppose that
+$x>0$. For $r\ge0$ define
+\[
+ D_r=\{(i,j)\in\Z^2: |i|+|j|\le r\},\qquad
+ \lambda_{i,j}(x,y)=ix+jy .
+\]
+For each $h$ and each of the three coordinates choose a subset $S$ of
+$D_3$. Start the three coordinates at $(1,0,h)$. A coordinate with
+initial bit $\varepsilon$ and set $S$ has value
+\begin{equation}\label{eq:toggle}
+ \left(\varepsilon+\sum_{(i,j)\in S}
+        \mathbf{1}_{\{\lambda_{i,j}(x,y)\le z\}}\right)\bmod 2 .
+\end{equation}
+Thus each threshold flips its bit once, including when several thresholds
+coincide. A template consists of these six sets.
+
+At any $z$, all comparisons used in~\eqref{eq:panel} and~\eqref{eq:tails}
+reduce to tests $\lambda_{i,j}(x,y)\le z$ with $(i,j)\in D_4$.
+Indeed, a shift by $x$ or $y$ changes one coefficient by one.
+The difference of any two of these forms has coefficients in $D_8$.
+Two distinct forms can therefore exchange order only when $y/x$ is
+a reduced fraction $c/d$ with $0\le c\le d$ and $c+d\le8$.
+The resulting list is
+\begin{equation}\label{eq:slopes}
+ 0,\ \tfrac17,\ \tfrac16,\ \tfrac15,\ \tfrac14,\ \tfrac13,\
+ \tfrac25,\ \tfrac12,\ \tfrac35,\ \tfrac23,\ \tfrac34,\ 1 .
+\end{equation}
+We treat each of the twelve points and each of the eleven intervening
+open intervals separately.
+
+\begin{lemma}\label{lem:transfer}
+Fix one of these 23 sets of slopes and a template. For a singleton
+$c/d$ take $(a,b)=(2d,2c)$. For the interval between $c/d$ and $c'/d'$
+take $(a,b)=(d+d',c+c')$. If~\eqref{eq:panel} and~\eqref{eq:tails} hold
+at $(x,y)=(a,b)$ for both $h$ and all integers
+$-4a-1\le z\le4a$, then they hold for all integer pairs $(x,y)$ in the
+chosen direction range and all $z\in\Z$.
+\end{lemma}
+\begin{proof}
+The weak order of the forms indexed by $D_4$, including all ties, is
+constant on the chosen set of slopes. For fixed $x,y,z$, mark every
+form with value at most $z$. If there are marked forms, let $w$ be the
+largest value of a marked form at $(a,b)$. Otherwise set $w=-4a-1$.
+Every representative value lies between $-4a$ and $4a$.
+Order preservation gives
+\[
+ \lambda_{i,j}(x,y)\le z
+ \quad\Longleftrightarrow\quad \lambda_{i,j}(a,b)\le w
+ \qquad ((i,j)\in D_4).
+\]
+Hence all five triples and both tail conditions are read exactly as
+at the checked position $w$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:circle}]
+Table~\ref{tab:directions} specifies the six sets for each slope range.
+For each row, evaluate~\eqref{eq:toggle} at the representative $(a,b)$.
+For $h=0,1$ and $z=-4a-1,\ldots,4a$, substitute the five triples in
+\eqref{eq:L} and check~\eqref{eq:tails}. All
+$\sum_{\mathrm{rows}}2(8a+2)=3004$ tests pass. Appendix~\ref{app:directions}
+gives the encoding and a sample calculation. Lemma~\ref{lem:transfer}
+now supplies the two functions for every $x>0$. The explicit construction
+for $x=0$ and Lemma~\ref{lem:seam} give~\eqref{eq:circle}, and the
+pullback at the beginning of this section finishes the proof.
+\end{proof}
+
+For Example~\ref{ex:321} the displacements are $70$ and $58$. The slope
+$29/35$ lies in $(3/4,1)$, so the representative is $(5,4)$. Checking
+the two functions at the 42 positions from $-21$ through $20$ suffices
+for this entire interval.
+
+\section{Short relations and insertion of periodic blocks}\label{sec:blocks}
+
+\begin{proposition}\label{prop:block}
+If $(n,k)$ is admissible, $n\ge42$ and~\eqref{eq:short} holds, then
+$\Paint(n,1,k)$ holds.
+\end{proposition}
+
+\subsection{Eleven families}
+If $a\ne0$, multiplication by $b$ sends the steps $1,k$ to $b,a$
+modulo $n$. By Lemma~\ref{lem:pull} it suffices to realize
+$\Paint(n,p,q')$ where $\{p,q'\}=\{b,|a|\}$ with $p<q'$.
+The steps are distinct because their sum is odd. The possibilities are
+\[
+  (1,2),\quad (1,4),\quad (2,3),\quad
+  (1,6),\quad (2,5),\quad (3,4).
+\]
+If $a=0$, then $k/n=q/b$ is reduced. The inner cycles have length $b$,
+so $b\in\{5,7\}$ by~\eqref{eq:short} and the girth assumption.
+Write $n=wL$ and $k=rL$, where $(w,r)$ is one of
+\[
+ (5,1),\quad (5,2),\quad (7,1),\quad (7,2),\quad (7,3).
+\]
+In this case a shift by $k$ preserves the column and moves $r$ rows
+in the representation $i+jL$ of the indices. This observation allows a
+common construction for the two lists.
+
+\subsection{The insertion lemma}
+A block consists of $H$ columns of $w$ triples each. Index columns from
+zero and take the row index $j$ modulo $w$. Given a block $V$ and an
+integer $\delta$, extend it to all integer column indices by the rule
+\begin{equation}\label{eq:twist}
+ V(i+H,j)=V(i,j+\delta).
+\end{equation}
+We use $\delta=0$ for a block to be repeated and $\delta=1$ for a block
+that closes the word. Fix nonnegative $p,q,r$ and $w\ge1$. Call an
+extension \emph{valid} if the following assertion holds for every $i,j$,
+\begin{equation}\label{eq:grid}
+ \test\bigl(V(i,j), V(i-p,j), V(i+p,j),
+                  V(i-q,j-r), V(i+q,j+r)\bigr).
+\end{equation}
+It suffices to check $0\le i<H$ and $0\le j<w$ since the extension rule
+acts on all five arguments at once. A valid block of length $L$ with
+$\delta=1$ gives $\Paint(wL,p,q+rL)$ by reading $F(i)=V(i,0)$.
+Indeed, shifting $i$ by $wL$ returns to the same row, and shifting by
+$q+rL$ has exactly the effect of moving $q$ columns and $r$ rows.
+
+\begin{lemma}[Insertion]\label{lem:insert}
+Put $R=\max(p,q)$. Let $P,U$ be valid blocks with the same parameters
+$p,q,r,w$, of lengths $D>0$ and $H>2R$, with shifts $0$ and $1$,
+respectively. Suppose their extensions agree in every row of columns
+$0,\ldots,2R-1$. Then, for every integer $m\ge0$, the concatenation
+$P^mU$ with shift 1 is valid.
+\end{lemma}
+\begin{proof}
+Let $B=mD$, $L=B+H$ and let $V$ denote the extension of the concatenation.
+Since $B$ is a multiple of $D$, prefix agreement implies
+\begin{equation}\label{eq:first}
+ V(i,j)=P(i,j)\qquad(0\le i<B+2R).
+\end{equation}
+We also have
+\begin{equation}\label{eq:second}
+ V(i,j)=U(i-B,j)\qquad(B\le i<L+2R).
+\end{equation}
+Only the range $i\ge L$ in~\eqref{eq:second} needs checking. Write
+$i=L+z$ with $0\le z<2R$. By~\eqref{eq:twist} and~\eqref{eq:first},
+\[
+ V(L+z,j)=V(z,j+1)=P(z,j+1)=U(z,j+1)=U(H+z,j).
+\]
+For any test~\eqref{eq:grid}, let $t=\lfloor(i-R)/L\rfloor$.
+By~\eqref{eq:twist} the test is unchanged on replacing $(i,j)$ by
+$(i-tL,j+t)$. The window of radius $R$ now starts in $[0,L)$. If the first column is less than $B$,
+the entire window is covered by~\eqref{eq:first}. Otherwise it is covered
+by~\eqref{eq:second}. Thus every test holds in one of the two original
+extensions. This includes both $m=0$ and $0<mD<2R$.
+\end{proof}
+
+The distinction by the \emph{first} column matters. Encode a triple as
+the octal digit $4A+2B+C$. For $(p,q,r,w)=(2,3,0,1)$ one choice is
+$P=\mathtt{4033}$ and $U=\mathtt{40334033320730023}$. In $PU$ the
+following seven-column window crosses two joins,
+\[
+ \underbrace{\mathtt{23}}_{\text{end of } U}\,
+ \underbrace{\mathtt{4033}}_{P}\,
+ \underbrace{\mathtt{4}}_{\text{start of } U}
+ \quad=\quad
+ \underbrace{\mathtt{23}}_{\text{end of } U}\,
+ \underbrace{\mathtt{40334}}_{\text{start of } U}.
+\]
+It cannot occur in the periodic extension of $P$, which contains no
+digit 2. Its first column is in $U$, so~\eqref{eq:second} applies.
+
+\begin{proof}[Proof of Proposition~\ref{prop:block}]
+For each of the six step pairs use the shape $(p,q,0,1)$, with $p,q$
+the two steps and $L=n$. For each of the remaining five choices use
+$(1,0,r,w)$ with $L=n/w$. Table~\ref{tab:blocks} gives a block $P$ for
+each shape and a list of possible blocks $U$. For each entry, decode the
+digits in column order, apply~\eqref{eq:twist} with the indicated shift,
+and check~\eqref{eq:grid} once at each position of the block.
+The eleven periodic blocks and all 46 closing blocks pass these checks.
+Each closing block agrees with its periodic block on the first $2R$
+columns, has $H>2R$, and satisfies $wH\le42$.
+
+Within each family the lengths $H$ cover all residue classes modulo $D$.
+For example, for steps $(1,4)$ these lengths are
+$16,18,21,22,23,25,27,28$ with $D=8$. Choose $H\equiv L\pmod D$.
+Since $wL=n\ge42\ge wH$, we have $L=mD+H$ for some $m\ge0$.
+Lemma~\ref{lem:insert} and the reading rule following~\eqref{eq:grid}
+give the required word. The reduction at the start of this section
+completes the proof.
+\end{proof}
+
+\begin{example}\label{ex:four}
+For every integer $t\ge3$, a word for $\GP(8t-1,4)$ is
+\[
+       (\mathtt{64533502})^{t-3}\,\mathtt{64533502647332321217532}.
+\]
+Here the exponent denotes repetition. The entry $D=8$, $H=23$ in
+Table~\ref{tab:blocks} gives this word directly, even for lengths below 42.
+\end{example}
+
+\section{Finite cases and completion of the proof}\label{sec:finite}
+
+\subsection{The range below 320}
+\begin{lemma}\label{lem:finite}
+For every admissible pair $(n,k)\notin\Ex$ with $n<320$, the assertion
+$\Paint(n,1,k)$ holds.
+\end{lemma}
+\begin{proof}
+For $n=5,\ldots,319$, take $k=2,\ldots,\lfloor(n-1)/2\rfloor$,
+discarding $n=3k$ and $n=4k$. Set aside the four pairs in $\Ex$.
+For each remaining pair perform the following tests in order.
+\begin{enumerate}
+\item Try all integers $J$ between $\lceil7n/16\rceil$ and
+$\lfloor9n/16\rfloor$. If the least nonnegative residue of $kJ$ modulo
+$n$ is in the same interval, use Proposition~\ref{prop:circle}.
+\item If $n\ge42$, try $1\le b\le7$ and $0\le q\le b$ with
+$\gcd(b,q)=1$. Whenever $a=bk-qn$ satisfies~\eqref{eq:short}, use
+Proposition~\ref{prop:block}.
+\item Otherwise read the word indexed by $(n,k)$ in the supplementary
+file \file{words.txt}. Check that it has $n$ octal digits. Decode the
+digits as $4A_i+2B_i+C_i$ in order starting at $i=0$, and check
+\eqref{eq:local} at every index with $s=1$ and $t=k$.
+\end{enumerate}
+The first two tests account for $21\,618$ and $2\,444$ pairs,
+respectively. Exactly 715 pairs reach the third test. The file contains
+one word for each of them, totaling $63\,525$ digits. Every comparison
+holds. Together with the four excluded pairs this accounts for all
+$24\,781$ admissible pairs in the range.
+\end{proof}
+
+\subsection{The exceptional graphs}
+The values for the two exceptional graphs are known
+from~\cite{Luzar,Sim}. We include a short reproducible enumeration so
+that the classification can also be checked independently.
+
+\begin{lemma}\label{lem:exceptions}
+For $(n,k)\in\Ex$, the graph $\GP(n,k)$ has locally irregular chromatic
+index three.
+\end{lemma}
+\begin{proof}
+For $n=7,11$ put $\ell=(n-1)/2$. The map from $\GP(n,\ell)$ to
+$\GP(n,2)$ sending $u_i$ to $v_{-2i}$ and $v_i$ to $u_{-2i}$ is
+bijective because $n$ is odd. It sends outer edges to reversed inner
+edges, inner edges to outer edges since $-2\ell\equiv1\pmod n$, and
+spokes to spokes. Thus it suffices to analyze $k=2$.
+
+Fix a spoke word $C\in\bits^n$. For every $A\in\bits^n$, compute
+$X_i=A_{i-1}+A_i+C_i$, retaining $X$ exactly when $X_i\ne X_{i+1}$
+for all $i$. Form a second list by running independently through all
+$B\in\bits^n$ and retaining $Y_i=B_{i-2}+B_i+C_i$ exactly when
+$Y_i\ne Y_{i+2}$ for all $i$. A pair of retained words gives a coloring
+if and only if $X_i\ne Y_i$ for every $i$. Rotations of all indices and
+simultaneous complementation of all bits preserve the tests. Hence we
+need only take the lexicographically least spoke word in each orbit.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & Spoke orbits & Retained rim pairs & Pairs passing all spoke tests \\
+\midrule
+7 & 10 & 180 & 0\\
+11 & 94 & $11\,320$ & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here the third column sums the products of the two list lengths over
+the chosen representatives, counting multiplicities. For the upper bound,
+the three strings in each row below give the colors $0,1,2$ of the three
+edge types, in increasing index order.
+\begin{center}
+\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+$n$ & Outer edges & Inner edges & Spokes\\
+\midrule
+7 & \texttt{2201100} & \texttt{1220200} & \texttt{1201100}\\
+11 & \texttt{21122001100} & \texttt{00021200100} & \texttt{20001001100}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Counting the edges of each color at its endpoints verifies these two
+colorings.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+No one-color assignment works since both endpoints of every edge have
+degree three. Lemma~\ref{lem:exceptions} deals with $\Ex$ and
+Lemma~\ref{lem:finite} deals with all other admissible pairs below 320.
+For $n\ge320$, Lemma~\ref{lem:split} gives either~\eqref{eq:arc}
+or~\eqref{eq:short}. Propositions~\ref{prop:circle} and~\ref{prop:block}
+give $\Paint(n,1,k)$ in the respective cases. By~\eqref{eq:local}
+this yields a locally irregular two-coloring.
+\end{proof}
+
+\begin{corollary}\label{cor:time}
+On a word RAM with arithmetic, including integer division, on
+$O(\log n)$-bit integers, the color of any specified edge of an admissible
+$\GP(n,k)$ in a fixed optimal coloring can be found in $O(1)$ time.
+In particular, the entire coloring can be output in $O(n)$ time.
+\end{corollary}
+\begin{proof}
+Use the fixed certificates and fix the order of all choices. For $n<320$
+the set of inputs is finite. For larger $n$, the proof of
+Lemma~\ref{lem:split} tries at most twelve fractions. Finding the residue
+of $j$ involves at most eight trials, followed by rounding to a nearest
+representative. When $e=1$ in the projection case, $A>0$. Writing
+$z_0=\sigma(2j-n)$, the largest permissible $d$ is
+\[
+ \min\left\{
+ \left\lfloor\frac{n-8z_0}{16b}\right\rfloor,\,
+ \left\lfloor\frac{(8+b)n-8Az_0}{16Ab}\right\rfloor
+ \right\}.
+\]
+For $e=0$ use $d=0$. Each circular position is now evaluated from six
+sets of at most 25 thresholds each. In the short-relation case the
+residue $L\bmod D$ selects a closing block. An index in the periodic
+part is read modulo $D$ and all remaining entries are read from $U$.
+The reversals and pullbacks in Lemma~\ref{lem:pull} take a bounded
+number of operations per edge. Every intermediate integer has
+$O(\log n)$ bits.
+\end{proof}
+
+\section{Verification and supplementary material}\label{sec:verification}
+\subsection{Finding the certificates}
+The finite searches can be expressed entirely in Boolean variables.
+For any comparison $a+b\ne c+d$ of bits, forbid the assignments
+\[
+ \mathtt{0000},\quad \mathtt{0101},\quad \mathtt{0110},\quad
+ \mathtt{1001},\quad \mathtt{1010},\quad \mathtt{1111}.
+\]
+Each forbidden assignment gives one clause. For an explicit cyclic word,
+take three variables per position and use~\eqref{eq:local}. For a block
+family, take one common $P$ and a separate $U$ for each required length.
+Use~\eqref{eq:twist} to resolve every index, identify the variables in
+the common prefixes, and impose~\eqref{eq:grid}. These are simultaneous
+constraints on the period and all closing blocks in the family.
+
+For a direction $(a,b)$, sort the distinct integers $ia+jb$ with
+$(i,j)\in D_3$. Between successive thresholds each bit is constant.
+Use one Boolean variable per bit and interval, including the two unbounded
+intervals, assigning each threshold to the interval on its right. Fix the
+tails by~\eqref{eq:tails} and impose~\eqref{eq:panel} over the range of
+Lemma~\ref{lem:transfer}. At each value where a bit changes, select one
+pair $(i,j)$ that realizes the threshold. This recovers a mask of the
+form~\eqref{eq:toggle}. The order argument explains why a solution at
+one representative works throughout its direction range.
+
+\subsection{Checking the certificates}
+The two verification routes use the same coloring data. The stand-alone
+Python program \file{check.py} reads \file{directions.txt},
+\file{blocks.txt} and \file{words.txt}. It computes the slope partition
+from $D_8$, checks every representative and block, and enumerates the
+small parameter range. For the explicit graph colorings it reconstructs
+the edge list and counts incident edges separately in each color.
+Its enumeration of the exceptions uses the two lists in
+Lemma~\ref{lem:exceptions}. As positive controls, weighting each orbit
+by its size gives 40 labeled binary colorings of $\GP(5,2)$ and 748
+of $\GP(11,3)$.
+
+The Lean~4 development~\cite{Lean} formalizes the proof for all parameters.
+Vertices are pairs consisting of a layer and an element of
+$\operatorname{Fin}(n)$. The three edge constructors have explicit
+endpoints. The definition of girth at least five excludes triangles and
+four-cycles using undirected adjacency. The degree in a color is the
+length of a duplicate-free enumeration of all incident edges of that
+color. The theorem \file{GP.endpoint\_iff} identifies this condition
+with the three local degree comparisons. In \file{Main.lean},
+\file{GP.paper53} excludes the two graphs by isomorphism,
+\file{GP.classification} gives the parameter formula in
+Theorem~\ref{thm:main}, and \file{GP.exceptions} establishes the four
+values separately.
+
+For the two negative instances Lean uses a second argument. In any
+binary coloring satisfying the tests, some outer vertex on the odd
+cycle must have three incident edges of the same color. Otherwise each
+$X_i$ is 1 or 2 and the two values must alternate. Rotation and color
+exchange allow $A_{n-1}=A_0=C_0=0$. Each comparison in~\eqref{eq:local}
+forbids six assignments of four bits. The files \file{No7.lean} and
+\file{No11.lean} contain explicit Boolean deductions from these
+constraints to a contradiction. A satisfiability solver assisted the
+search for deductions. Checking them requires only Lean.
+
+The supplementary directory \file{lean} contains all 27 Lean modules.
+Running \file{python verify.py --fresh} there with Lean 4.37.1 builds
+from source and replays the declarations, including the imports, with
+\file{leanchecker}. The classification depends only on
+\file{propext}, \file{Classical.choice} and \file{Quot.sound}.
+The mutual exclusion argument in Lemma~\ref{lem:split} and the time
+bound in Corollary~\ref{cor:time} are additional observations in this
+article. The formal proof of the classification needs only the existence
+part of the dichotomy.
+
+\paragraph{Availability of materials.}
+The electronic supplement includes all finite certificates, source files,
+verification instructions and a program that outputs a coloring for
+a specified admissible pair. The program \file{access.py} implements
+Corollary~\ref{cor:time} directly. For example, \file{python access.py 321 10 0}
+returns the three colors at index 0 of Example~\ref{ex:321}. The checks
+require no network access once the specified tools are installed.
+
+\paragraph{Use of generative AI.}
+OpenAI Codex was used to develop the mathematical arguments, search for
+coloring certificates, write the Lean formalization and verification
+programs, and draft and revise this article.
+
+\begin{thebibliography}{9}
+\small
+\setlength{\itemsep}{4pt}
+
+\bibitem{BBPW}
+O.~Baudon, J.~Bensmail, J.~Przyby\l o and M.~Wo\'zniak,
+On decomposing regular graphs into locally irregular subgraphs,
+\emph{European J. Combin.} \textbf{49} (2015), 90--104.
+\doi{10.1016/j.ejc.2015.02.031}.
+
+\bibitem{BL}
+F.~Botler and W.~Lomenha,
+Locally irregular coloring of some cubic graphs,
+preprint (2026). \arx{2612.37965}.
+
+\bibitem{Lean}
+L.~de Moura and S.~Ullrich,
+The Lean 4 theorem prover and programming language,
+in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Computer
+Science \textbf{12699}, Springer, Cham, 2021, 625--635.
+\doi{10.1007/978-3-030-79876-5_37}.
+
+\bibitem{KLT}
+M.~Karo\'nski, T.~\L uczak and A.~Thomason,
+Edge weights and vertex colours,
+\emph{J. Combin. Theory Ser. B} \textbf{91} (2004), 151--157.
+\doi{10.1016/j.jctb.2003.12.001}.
+
+\bibitem{Luzar}
+B.~Lu\v zar, M.~Macekov\'a, S.~Rindo\v sov\'a, R.~Sot\'ak,
+K.~Srokov\'a and K.~\v Storgel,
+Locally irregular edge-coloring of subcubic graphs,
+\emph{Discrete Appl. Math.} \textbf{339} (2023), 136--148.
+\doi{10.1016/j.dam.2023.06.020}. See also \arx{2210.04649},
+Theorem~4.1 and Conjecture~5.3.
+
+\bibitem{Sim}
+K.~A.~Sim, J.~Y.~Tan, K.~B.~Wong and C.~K.~Ho,
+On the edge decomposition of the complete multipartite graph and certain
+generalized Petersen graphs into locally irregular subgraphs,
+\emph{Malays. J. Fundam. Appl. Sci.} \textbf{21} (2025), no.~6, 2797--2816.
+\doi{10.11113/mjfas.v21n6.4250}.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The six threshold sets for each direction}\label{app:directions}
+Order $D_3$ lexicographically by increasing $i$ and then increasing $j$,
+and index its 25 pairs from 0. A seven-digit hexadecimal integer $M$
+specifies the set of pairs whose corresponding bits in $M$ are 1,
+starting with the least significant bit. In Table~\ref{tab:directions}
+the columns $A_h,B_h,C_h$ give the masks for $F_h$ in~\eqref{eq:toggle}.
+Each singleton or open interval is a separate row.
+\begin{table}[h!]
+\centering
+\caption{Threshold masks and representative vectors for the circular construction.
+The initial bits for the two triples are $100$ and $101$.}\label{tab:directions}
+\smallskip
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\small
+\begin{tabular}{@{}lr*{6}{c}@{}}
+\toprule
+$y/x$ & $(a,b)$ & $A_0$ & $B_0$ & $C_0$ & $A_1$ & $B_1$ & $C_1$\\
+\midrule
+$0$ & $(2,0)$ & \texttt{1100009} & \texttt{1008000} & \texttt{0900001} & \texttt{0100109} & \texttt{1908000} & \texttt{0900001} \\
+$(0,1/7)$ & $(8,1)$ & \texttt{0824822} & \texttt{06054a2} & \texttt{0680462} & \texttt{0062034} & \texttt{0c50851} & \texttt{0c42114} \\
+$1/7$ & $(14,2)$ & \texttt{0760182} & \texttt{0683c62} & \texttt{07031a2} & \texttt{0064034} & \texttt{0d058d1} & \texttt{0d078d4} \\
+$(1/7,1/6)$ & $(13,2)$ & \texttt{01c61b2} & \texttt{00444b6} & \texttt{01c6152} & \texttt{00071be} & \texttt{01094f3} & \texttt{0089d9e} \\
+$1/6$ & $(12,2)$ & \texttt{100491e} & \texttt{02ae2f2} & \texttt{0b1693e} & \texttt{00a44e2} & \texttt{04dc5e7} & \texttt{0180002} \\
+$(1/6,1/5)$ & $(11,2)$ & \texttt{10048a4} & \texttt{0292684} & \texttt{0bd1c24} & \texttt{00a7558} & \texttt{04a1d51} & \texttt{0185dd8} \\
+$1/5$ & $(10,2)$ & \texttt{0802892} & \texttt{0227cb6} & \texttt{0a90872} & \texttt{00a244e} & \texttt{0457a63} & \texttt{000000e} \\
+$(1/5,1/4)$ & $(9,2)$ & \texttt{0802804} & \texttt{0231a60} & \texttt{0af1024} & \texttt{00a3ce2} & \texttt{04604a3} & \texttt{0003ca2} \\
+$1/4$ & $(8,2)$ & \texttt{1002006} & \texttt{02a200a} & \texttt{0802026} & \texttt{0080062} & \texttt{0550017} & \texttt{0000002} \\
+$(1/4,1/3)$ & $(7,2)$ & \texttt{080285e} & \texttt{0210012} & \texttt{0a500fe} & \texttt{00a14aa} & \texttt{042006f} & \texttt{000004a} \\
+$1/3$ & $(6,2)$ & \texttt{0810012} & \texttt{04a1006} & \texttt{0801032} & \texttt{0080422} & \texttt{0a50017} & \texttt{0c00002} \\
+$(1/3,2/5)$ & $(8,3)$ & \texttt{08028a2} & \texttt{0220862} & \texttt{0aa29e2} & \texttt{00a2824} & \texttt{04410c1} & \texttt{0300004} \\
+$2/5$ & $(10,4)$ & \texttt{0801006} & \texttt{0605246} & \texttt{0401946} & \texttt{0040064} & \texttt{0c0a489} & \texttt{0c00004} \\
+$(2/5,1/2)$ & $(7,3)$ & \texttt{06a58f2} & \texttt{0630072} & \texttt{06f01b2} & \texttt{0063c24} & \texttt{0c600e1} & \texttt{0c00004} \\
+$1/2$ & $(4,2)$ & \texttt{1000a02} & \texttt{0210202} & \texttt{0800e02} & \texttt{0200010} & \texttt{0440e01} & \texttt{0220a10} \\
+$(1/2,3/5)$ & $(7,4)$ & \texttt{0840053} & \texttt{0023884} & \texttt{01e3cc4} & \texttt{000786c} & \texttt{00c1442} & \texttt{00878ac} \\
+$3/5$ & $(10,6)$ & \texttt{1200801} & \texttt{0002004} & \texttt{0b02004} & \texttt{00a5084} & \texttt{04a0002} & \texttt{04a4004} \\
+$(3/5,2/3)$ & $(8,5)$ & \texttt{10408d3} & \texttt{0243084} & \texttt{0342004} & \texttt{00240ac} & \texttt{0081942} & \texttt{040786c} \\
+$2/3$ & $(6,4)$ & \texttt{11e1c42} & \texttt{0671a60} & \texttt{1dc1a60} & \texttt{06c2020} & \texttt{1402472} & \texttt{0b83020} \\
+$(2/3,3/4)$ & $(7,5)$ & \texttt{09278c1} & \texttt{02a7820} & \texttt{0f670a0} & \texttt{00c4004} & \texttt{0e68050} & \texttt{070e004} \\
+$3/4$ & $(8,6)$ & \texttt{129ddcc} & \texttt{04b4848} & \texttt{13d7948} & \texttt{0425880} & \texttt{08a18c7} & \texttt{0b48900} \\
+$(3/4,1)$ & $(5,4)$ & \texttt{0c27081} & \texttt{00b0884} & \texttt{0c20084} & \texttt{00c0104} & \texttt{0320842} & \texttt{03c2944} \\
+$1$ & $(2,2)$ & \texttt{1210200} & \texttt{0400400} & \texttt{1200400} & \texttt{0410000} & \texttt{1010600} & \texttt{1630000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For instance, the row $(3/4,1)$ has representative $(5,4)$.
+The mask \texttt{0c27081} gives the following pairs for $A_0$,
+\[
+ (-3,0),\ (-1,1),\ (0,0),\ (0,1),\ (0,2),\ (1,-1),\ (2,0),\ (2,1).
+\]
+The thresholds in this order are $-15,-1,0,4,8,1,10,14$. At $z=0$
+exactly three have been reached, so the initial 1 becomes 0.
+The five triples of~\eqref{eq:panel} for $h=0,z=0$ are, in order,
+\[
+  \mathtt{000},\quad \mathtt{001},\quad \mathtt{001},\quad
+  \mathtt{010},\quad \mathtt{100}.
+\]
+The three comparisons are $0\ne1$, $1\ne0$ and $0\ne1$.
+The function \file{directions} in \file{check.py} performs the same
+calculation for all rows and positions, including coincident thresholds.
+
+\clearpage
+\section{The blocks for the short relations}\label{app:blocks}
+Every digit encodes $4A+2B+C$. Within each column read the $w$ rows
+in increasing order starting at row 0, then advance to the next column.
+In particular, the first $w$ digits give column 0. A blank in either
+of the first two columns repeats the entry above.
+\begin{table}[h!]
+\centering
+\caption{Blocks for Lemma~\ref{lem:insert}. The number of columns of $P$
+is its digit count divided by $w$. The number of columns of $U$ is $H$.
+The shifts for $P$ and $U$ are 0 and 1, respectively.}\label{tab:blocks}
+\smallskip
+\setlength{\tabcolsep}{4pt}
+\fontsize{8.6}{10.1}\selectfont
+\begin{tabular}{@{}llrl@{}}
+\toprule
+$(p,q,r,w)$ & $P$ & $H$ & $U$ \\
+\midrule
+$(1,2,0,1)$ & \texttt{4055} & 8 & \texttt{40554055} \\
+ &  & 9 & \texttt{405540255} \\
+ &  & 14 & \texttt{40554025540255} \\
+ &  & 19 & \texttt{4055402554025540255} \\
+\addlinespace[2.7pt]
+$(1,4,0,1)$ & \texttt{64533502} & 16 & \texttt{6453350264533502} \\
+ &  & 18 & \texttt{645335026473323012} \\
+ &  & 21 & \texttt{645335026473323217532} \\
+ &  & 22 & \texttt{6453350267103770217532} \\
+ &  & 23 & \texttt{64533502647332321217532} \\
+ &  & 25 & \texttt{6453350267103770263237532} \\
+ &  & 27 & \texttt{645335026710377021773217532} \\
+ &  & 28 & \texttt{6453350267103770063243656532} \\
+\addlinespace[2.7pt]
+$(2,3,0,1)$ & \texttt{4033} & 8 & \texttt{40334033} \\
+ &  & 17 & \texttt{40334033320730023} \\
+ &  & 18 & \texttt{403340354272373522} \\
+ &  & 19 & \texttt{4033403545465730023} \\
+\addlinespace[2.7pt]
+$(1,6,0,1)$ & \texttt{4055} & 16 & \texttt{4055405540554055} \\
+ &  & 29 & \texttt{40554055405540257476507545055} \\
+ &  & 30 & \texttt{405540554055476740275332104545} \\
+ &  & 31 & \texttt{4055405540554712445345674514545} \\
+\addlinespace[2.7pt]
+$(2,5,0,1)$ & \texttt{4231} & 12 & \texttt{423142314231} \\
+ &  & 18 & \texttt{423142314256615231} \\
+ &  & 21 & \texttt{423142314236261503621} \\
+ &  & 23 & \texttt{42314231423122312715231} \\
+\addlinespace[2.7pt]
+$(3,4,0,1)$ & \texttt{40233} & 10 & \texttt{4023340233} \\
+ &  & 22 & \texttt{4023340233300733700333} \\
+ &  & 23 & \texttt{40233402333000733700333} \\
+ &  & 24 & \texttt{402334023333070606701333} \\
+ &  & 26 & \texttt{40233402354327204717701333} \\
+\addlinespace[2.7pt]
+$(1,0,1,5)$ & \texttt{54331505374577507351} & 5 & \texttt{5433150537300570457341731} \\
+ &  & 6 & \texttt{543315053745775073510023260423} \\
+ &  & 7 & \texttt{54331505373077263402550233554241731} \\
+ &  & 8 & \texttt{5433150537675255061430022670423545341730} \\
+\addlinespace[2.7pt]
+$(1,0,2,5)$ & \texttt{74273522374751705753} & 4 & \texttt{74273522376534557530} \\
+ &  & 5 & \texttt{7427352237075072524366731} \\
+ &  & 6 & \texttt{742735223762315777021504266731} \\
+ &  & 7 & \texttt{74273522371044763334770071534366731} \\
+\addlinespace[2.7pt]
+$(1,0,1,7)$ & \texttt{410502552727631477514} & 4 & \texttt{4105025527276314775146407363} \\
+ &  & 5 & \texttt{41050255272763057073107311374615375} \\
+ &  & 6 & \texttt{410502552727634470732010502104220374615375} \\
+\addlinespace[2.7pt]
+$(1,0,2,7)$ & \texttt{570050423060772673253} & 4 & \texttt{5700504230607726742037520721} \\
+ &  & 5 & \texttt{57005042306077524325374336406737555} \\
+ &  & 6 & \texttt{570050423060772213253740232054435736737555} \\
+\addlinespace[2.7pt]
+$(1,0,3,7)$ & \texttt{715040030267774471157} & 4 & \texttt{7150400302677725034024012557} \\
+ &  & 5 & \texttt{71504003026777442115013741224127577} \\
+ &  & 6 & \texttt{715040030267774471157357123123171314417557} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{document}

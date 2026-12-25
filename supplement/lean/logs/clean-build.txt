@@ -1,0 +1,103 @@
+SHA-256 of build inputs
+e531b28d56e0a76b0348725a2b8d30472d14928100f354923acf54fe1b769029 Base.lean
+2c7b29cc37bd1196b0d2f9ffc16b728acc3b88aa49ac06756537b578a3d820a8 Finite.lean
+477b91bd3bf86543a113ff2b3999e3874a6ea46470fb4bee96449350b8fc4718 Normalize.lean
+16b800c2fcb6b2bcc0393cfbdc67186286ec454a6122246900883cb79b52b907 Graph.lean
+38c76d7e7ce76d99382db2526244287aeba7e921fe3abdd45b31b1230360ac1a Order.lean
+5723a19d25d2a50f601e061f33d2e2cf574f8aa61e6902f582f212350b46bc4c Grid.lean
+e3bfc1c9b9a1b4c7d9b48f2eff25fe0b3a0fca9bacf3b5db70b9e0f5efadd09f No11.lean
+9a80e5afbd070d5f77525aa52d244eec10f4494a0f5068f0fbe18d437ffa93c9 No7.lean
+138c581bca871b96940471a573060127c40109e2bcff9fb745ccbd3dc7f99ea2 Panel.lean
+6b20f7e13225dde3c86e42ef290f83095b6fc0b56d532764d95572f7ae0b47d5 Join.lean
+b2f94bc878013d5f09d0325838d62128606cbb35aa30fcfc5212f4c3dcd8e170 Exceptions.lean
+e35759de228f8ee3512db85f9e3f7cf81bd023c9edc01e6b2214d69a807d659d Tables.lean
+4719758bc0fa9d57e4efd886ed3697775a26b7d655ecff7c09fb695612e1b249 Board.lean
+3869f9b40918b169e6e4cc3283bd15d0f99303ffdcb420e20b0a941343666246 Circle.lean
+21173d5fceae4c06fe090073f43b12e639b8c8743773e60a82154629ea39a1e2 Families.lean
+63723a78d0ef82258dd39d0f010ba916fbb684e8e255b0102f3e7e63141b7e6a Near.lean
+70b7b867bcdc132c4ed9d742dc0b639707beda60937dcc0f1908542e7dbb158d ShortRelations.lean
+9756853591cc983b89c46e842e01650b864345368d78ff3f273d391d8edc605e Range.lean
+ff19bc1ba4fa7aa3b9cea9a62359addd0ac1c937917626412711a9335a71b385 CasesA.lean
+dfe055fe8cca431848ce347717836005d7ca996ec39d7f618e5079783ebf57ce CasesB.lean
+5c195f5aeb9cd4188060ac309436b5e5b0691aabc9c3aed09babc3d50a5d0e17 CasesC.lean
+2be2e7c64c934cf0f56e92f4c80b0eb02369c5f74923f0cffb06b74f1a888784 CasesD.lean
+151c845665bf3db7188516d2323b13bf270d0b78268df1c41017ce6296734960 Small.lean
+ade00935c2c4deaeb78b79fb58bbdc4631cd7fde1fe373869796f751ea301595 Petersen.lean
+0a24b3ae623efb3b2337323bbe0f42b6c2cd46e801a993dabf02fbd4d95dabb4 Isomorphism.lean
+b97c0e250d2e76aa438dd88d8a9a21d099389e3ec5ddc92d2faa55fd2cde2f2f Incidence.lean
+53ddaefb27f825aa74c92d52abba3108c5baef739fcf1e7b85b8b94da25fcbcc Main.lean
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205 lean-toolchain
+ac13aae39c688580b1162d6dce7ea51b7594f1a08eead2939512f0e3486d8b0f verify.py
+[    0.1s] Lean (version 4.37.1, x86_64-w64-windows-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+[    0.2s] Compiling Base
+[    2.6s] Compiling Finite Normalize Graph
+[    5.3s] Compiling Order Grid No11 No7
+[   10.8s] Compiling Panel Join Exceptions
+[   13.5s] Compiling Tables Board
+[   47.9s] Compiling Circle Families
+[   55.4s] Compiling Near
+[   59.2s] Compiling ShortRelations
+[   62.6s] Compiling Range
+[   65.1s] Compiling CasesA CasesB CasesC CasesD
+[  111.9s] Compiling Small
+[  115.8s] Compiling Petersen
+'GP.conjecture53' depends on axioms: [propext, Classical.choice, Quot.sound]
+[  118.4s] Compiling Isomorphism Incidence
+[  121.0s] Compiling Main
+GP.paper53 {n : Nat} (hn : @LT.lt Nat instLTNat (@OfNat.ofNat Nat (nat_lit 0) (instOfNatNat (nat_lit 0))) n) (k : Nat)
+  (hk : @LE.le Nat instLENat (@OfNat.ofNat Nat (nat_lit 1) (instOfNatNat (nat_lit 1))) k)
+  (hk' :
+    @LT.lt Nat instLTNat
+      (@HMul.hMul Nat Nat Nat (@instHMul Nat instMulNat) (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2))) k) n)
+  (g : @Girth5 n hn k)
+  (e7 :
+    Not
+      (@Isomorphic n (@OfNat.ofNat Nat (nat_lit 7) (instOfNatNat (nat_lit 7))) hn k ⋯
+        (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))))
+  (e11 :
+    Not
+      (@Isomorphic n (@OfNat.ofNat Nat (nat_lit 11) (instOfNatNat (nat_lit 11))) hn k ⋯
+        (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))) :
+  @IndexIs n hn k (@OfNat.ofNat Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+GP.classification {n : Nat} (hn : 0 < n) (k : Nat) (hk : 1 ≤ k) (hk' : 2 * k < n) (g : Girth5 hn k) :
+  IndexIs hn k (if n = 7 ∧ (k = 2 ∨ k = 3) ∨ n = 11 ∧ (k = 2 ∨ k = 5) then 3 else 2)
+'GP.paper53' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GP.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GP.exceptions' depends on axioms: [propext, Classical.choice, Quot.sound]
+[  123.4s] PASS: clean build of 27 modules and axiom checks
+[  123.4s] leanchecker -v Base Finite Order Panel
+replaying Panel
+replaying Order
+replaying Finite
+replaying Base
+[  148.1s] leanchecker -v Tables Circle Near Grid
+replaying Grid
+replaying Near
+replaying Circle
+replaying Tables
+[  194.9s] leanchecker -v Join Board Families ShortRelations
+replaying ShortRelations
+replaying Families
+replaying Board
+replaying Join
+[  228.6s] leanchecker -v Range CasesA CasesB CasesC
+replaying CasesC
+replaying CasesB
+replaying CasesA
+replaying Range
+[  291.5s] leanchecker -v CasesD Small Petersen Graph
+replaying Graph
+replaying Petersen
+replaying Small
+replaying CasesD
+[  329.5s] leanchecker -v Normalize No7 No11 Exceptions
+replaying Exceptions
+replaying No11
+replaying No7
+replaying Normalize
+[  347.8s] leanchecker -v Isomorphism Incidence Main
+replaying Main
+replaying Incidence
+replaying Isomorphism
+[  361.8s] PASS: kernel replay of all 27 local modules
+[  361.8s] PASS: GP.paper53, GP.classification and GP.exceptions

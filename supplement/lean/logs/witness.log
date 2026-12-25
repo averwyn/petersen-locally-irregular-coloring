@@ -1,0 +1,3 @@
+5..319 PASS 24781 pairs, 15950511 edges, {'direct': 715, 'exception': 4, 'circle': 21618, 'short': 2444}
+320..340 PASS 3415 pairs, 3382005 edges, {'short': 182, 'circle': 3233}
+large samples PASS 12 pairs, 900255 edges, {'short': 9, 'circle': 3}

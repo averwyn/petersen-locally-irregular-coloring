@@ -1,0 +1,4 @@
+# Keep the distributed certificate and build-record checksums valid on all platforms.
+supplement/** -text
+paper/Manuscript.pdf binary
+paper/Manuscript.tex -text
