@@ -1,5 +1,9 @@
 # The locally irregular chromatic index of generalized Petersen graphs of girth at least five
 
+[![Verify research artifacts](https://github.com/averwyn/petersen-locally-irregular-coloring/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/averwyn/petersen-locally-irregular-coloring/actions/workflows/verify.yml)
+
+[中文导读](README.zh-CN.md) · [Proof dependencies](docs/proof-map.md) · [Reproduction](REPRODUCTION.md) · [Citation](#citation-and-reuse) · [Changes](CHANGELOG.md)
+
 [Read the manuscript (PDF)](paper/Manuscript.pdf) · [LaTeX source](paper/Manuscript.tex) · [Verification guide](supplement/README.md) · [Lean theorems](supplement/lean/Main.lean)
 
 **Status** — Anonymous working draft. This version has not undergone journal peer review.
@@ -34,3 +38,13 @@ The formal proof covers the classification for all admissible parameters. The ma
 ## Use of generative AI
 
 OpenAI Codex contributed to the mathematical arguments, the search for coloring certificates, the Lean formalization, the verification programs, and the drafting and revision of the manuscript. Section 7 describes the checks and their scope.
+
+## Citation and reuse
+
+For the verification software, see [CITATION.cff](CITATION.cff). Cite the mathematical result separately, for example,
+
+> *The locally irregular chromatic index of generalized Petersen graphs of girth at least five*, Theorem 1, working paper, [version 1.0.0](https://github.com/averwyn/petersen-locally-irregular-coloring/blob/v1.0.0/paper/Manuscript.pdf).
+
+Original Python and Lean sources in the supplement are covered by the [MIT License](LICENSE-MIT), including identical copies in the release. The paper, independent documentation, data and separate certificates are excluded. See [license scope](LICENSE).
+
+[Report a discrepancy](https://github.com/averwyn/petersen-locally-irregular-coloring/issues) · [Download v1.0.0](https://github.com/averwyn/petersen-locally-irregular-coloring/releases/tag/v1.0.0) · [Related snark research](https://github.com/averwyn/snark-coloring-notes)

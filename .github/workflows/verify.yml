@@ -1,0 +1,43 @@
+name: Verify research artifacts
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Include algorithm tests and fresh Lean kernel replay
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: supplement
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - name: Check manifest and finite certificates
+        run: |
+          sha256sum --check --strict SHA256SUMS
+          python3 -B check.py
+          python3 -B access.py 321 10 0
+      - name: Test random-access coloring
+        if: ${{ inputs.full }}
+        run: python3 -B test_access.py
+      - name: Fetch the pinned Lean distribution and replay all modules
+        if: ${{ inputs.full }}
+        run: |
+          archive="lean-4.37.1-linux.tar.zst"
+          curl --fail --location --retry 3 "https://github.com/leanprover/lean4/releases/download/v4.37.1/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          tar --zstd -xf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          python3 -B lean/verify.py --fresh --jobs 2 --bin "$RUNNER_TEMP/lean-4.37.1-linux/bin"
